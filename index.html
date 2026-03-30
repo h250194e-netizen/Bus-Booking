@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zimbabwe Bus Booking</title>
+    <style>
+        /* CSS Variables for easy theming */
+        :root {
+            --primary-color: #007bff; /* Blue Theme */
+            --secondary-color: #0056b3;
+            --background-color: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --button-text-color: #ffffff;
+            --border-color: #dddddd;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        .theme-green {
+            --primary-color: #28a745; /* Green Theme */
+            --secondary-color: #1e7e34;
+            --background-color: #f0f9f2;
+        }
+
+        .theme-red {
+            --primary-color: #dc3545; /* Red Theme */
+            --secondary-color: #c82333;
+            --background-color: #fdf3f4;
+        }
+
+        /* General Body and Font Styles */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1, h2 {
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        /* Theme Switcher */
+        .theme-switcher {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        #theme-select {
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            font-size: 1rem;
+            background-color: var(--card-background);
+            color: var(--text-color);
+        }
+
+        /* Bus Listings */
+        #bus-listings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .bus-card {
+            background-color: var(--card-background);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px var(--shadow-color);
+            padding: 1.5rem;
+            border-top: 5px solid var(--primary-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .bus-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px var(--shadow-color);
+        }
+
+        .bus-card h3 {
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+        
+        .bus-card p {
+            margin: 0.5rem 0;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .bus-card strong {
+            color: var(--primary-color);
+        }
+
+        /* Booking Controls within each card */
+        .booking-controls {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .booking-controls input[type="number"] {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box; /* Ensures padding doesn't affect width */
+        }
+        
+        .book-btn {
+            background-color: var(--primary-color);
+            color: var(--button-text-color);
+            border: none;
+            padding: 0.75rem;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .book-btn:hover {
+            background-color: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Bus Booking Zimbabwe</h1>
+
+        <div class="theme-switcher">
+            <label for="theme-select">Change Color Theme: </label>
+            <select id="theme-select">
+                <option value="default">Default Blue</option>
+                <option value="theme-green">Savanna Green</option>
+                <option value="theme-red">Sunset Red</option>
+            </select>
+        </div>
+
+        <h2>Available Routes (from Harare)</h2>
+        <div id="bus-listings">
+            <!-- Bus cards will be dynamically inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA ---
+            // Updated with destinations in Zimbabwe. Prices are for example purposes.
+            const buses = [
+                { id: 1, destination: 'Bulawayo', departure: '08:00 AM', price: 20, seatsAvailable: 35 },
+                { id: 2, destination: 'Victoria Falls', departure: '06:30 AM', price: 40, seatsAvailable: 22 },
+                { id: 3, destination: 'Mutare', departure: '10:00 AM', price: 15, seatsAvailable: 40 },
+                { id: 4, destination: 'Kariba', departure: '07:00 AM', price: 25, seatsAvailable: 18 },
+                { id: 5, destination: 'Gweru', departure: '12:30 PM', price: 18, seatsAvailable: 30 },
+                { id: 6, destination: 'Great Zimbabwe', departure: '09:00 AM', price: 30, seatsAvailable: 15 }
+            ];
+
+            // --- DOM ELEMENTS ---
+            const listingsContainer = document.getElementById('bus-listings');
+            const themeSelect = document.getElementById('theme-select');
+
+            // --- FUNCTIONS ---
+
+            /**
+             * Renders the list of all available buses to the page.
+             */
+            function renderBuses() {
+                listingsContainer.innerHTML = ''; // Clear existing listings
+                buses.forEach(bus => {
+                    const card = document.createElement('div');
+                    card.className = 'bus-card';
+                    card.innerHTML = `
+                        <h3>${bus.destination}</h3>
+                        <p>Departure: <strong>${bus.departure}</strong></p>
+                        <p>Price: <strong>$${bus.price} USD per seat</strong></p>
+                        <p>Seats Available: <strong id="seats-${bus.id}">${bus.seatsAvailable}</strong></p>
+                        <div class="booking-controls">
+                            <input type="number" id="input-${bus.id}" placeholder="Qty" min="1" max="${bus.seatsAvailable}">
+                            <button class="book-btn" data-id="${bus.id}">Book Now</button>
+                        </div>
+                    `;
+                    listingsContainer.appendChild(card);
+                });
+            }
+
+            /**
+             * Handles the booking logic when a "Book Now" button is clicked.
+             */
+            function handleBooking(event) {
+                // Check if the clicked element is a book button
+                if (!event.target.classList.contains('book-btn')) {
+                    return;
+                }
+
+                const busId = parseInt(event.target.dataset.id);
+                const bus = buses.find(b => b.id === busId);
+                const seatsInput = document.getElementById(`input-${busId}`);
+                const seatsToBook = parseInt(seatsInput.value);
+
+                // Validation
+                if (isNaN(seatsToBook) || seatsToBook <= 0) {
+                    alert('Please enter a valid number of seats to book.');
+                    return;
+                }
+
+                if (seatsToBook > bus.seatsAvailable) {
+                    alert(`Sorry, only ${bus.seatsAvailable} seats are available for the trip to ${bus.destination}.`);
+                    return;
+                }
+
+                // Process booking
+                bus.seatsAvailable -= seatsToBook;
+                
+                // Show confirmation
+                const totalCost = seatsToBook * bus.price;
+                alert(`Success! You have booked ${seatsToBook} seat(s) to ${bus.destination} for a total of $${totalCost} USD.\n${bus.seatsAvailable} seats remaining.`);
+
+                // Update the UI
+                document.getElementById(`seats-${bus.id}`).textContent = bus.seatsAvailable;
+                seatsInput.value = ''; // Reset input
+                seatsInput.max = bus.seatsAvailable; // Update max attribute
+            }
+
+            /**
+             * Changes the theme by adding/removing a class on the body.
+             */
+            function changeTheme(event) {
+                document.body.className = ''; // Clear all theme classes
+                if (event.target.value !== 'default') {
+                    document.body.classList.add(event.target.value);
+                }
+            }
+
+            // --- EVENT LISTENERS ---
+            
+            // Listen for clicks on the entire listings container for event delegation
+            listingsContainer.addEventListener('click', handleBooking);
+            
+            // Listen for changes on the theme dropdown
+            themeSelect.addEventListener('change', changeTheme);
+
+            // --- INITIALIZATION ---
+            
+            // Render the initial list of buses when the page loads
+            renderBuses();
+        });
+    </script>
+
+</body>
+</html>
